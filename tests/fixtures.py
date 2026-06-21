@@ -1,0 +1,301 @@
+"""Synthetic, hand-written sandbox fixtures.
+
+All data here is fictional and contains no real client information. Shapes
+mirror the public sandbox documentation of each provider so the mapping code
+can be exercised without live credentials.
+"""
+
+# -- QuickBooks Online ------------------------------------------------------
+
+QBO_CUSTOMERS_PAGE = {
+    "QueryResponse": {
+        "Customer": [
+            {
+                "Id": "1",
+                "DisplayName": "Acme Widgets LLC",
+                "Active": True,
+                "PrimaryEmailAddr": {"Address": "ap@acme-widgets.example"},
+                "PrimaryPhone": {"FreeFormNumber": "+1-555-0100"},
+                "CurrencyRef": {"value": "USD"},
+                "Balance": "1250.00",
+            }
+        ],
+        "maxResults": 1,
+    }
+}
+
+QBO_ACCOUNTS_PAGE = {
+    "QueryResponse": {
+        "Account": [
+            {
+                "Id": "33",
+                "Name": "Checking",
+                "AccountType": "Bank",
+                "AccountSubType": "Checking",
+                "AcctNum": "1000",
+                "Active": True,
+            },
+            {
+                "Id": "60",
+                "Name": "Consulting Income",
+                "AccountType": "Income",
+                "Active": True,
+            },
+        ],
+        "maxResults": 2,
+    }
+}
+
+QBO_INVOICES_PAGE = {
+    "QueryResponse": {
+        "Invoice": [
+            {
+                "Id": "130",
+                "DocNumber": "1037",
+                "TxnDate": "2026-05-01",
+                "DueDate": "2026-05-31",
+                "TotalAmt": "500.00",
+                "Balance": "500.00",
+                "CurrencyRef": {"value": "USD"},
+                "CustomerRef": {"value": "1"},
+                "Line": [
+                    {
+                        "Amount": "500.00",
+                        "DetailType": "SalesItemLineDetail",
+                        "Description": "Advisory services",
+                        "SalesItemLineDetail": {
+                            "Qty": 5,
+                            "UnitPrice": 100,
+                            "ItemAccountRef": {"value": "60"},
+                        },
+                    }
+                ],
+            }
+        ],
+        "maxResults": 1,
+    }
+}
+
+QBO_BILLS_PAGE = {
+    "QueryResponse": {
+        "Bill": [
+            {
+                "Id": "200",
+                "DocNumber": "VEND-9",
+                "TxnDate": "2026-05-02",
+                "DueDate": "2026-06-01",
+                "TotalAmt": "320.00",
+                "Balance": "0.00",
+                "CurrencyRef": {"value": "USD"},
+                "VendorRef": {"value": "7"},
+                "Line": [
+                    {
+                        "Amount": "320.00",
+                        "DetailType": "AccountBasedExpenseLineDetail",
+                        "Description": "Office supplies",
+                        "AccountBasedExpenseLineDetail": {
+                            "AccountRef": {"value": "80"}
+                        },
+                    }
+                ],
+            }
+        ],
+        "maxResults": 1,
+    }
+}
+
+# -- Xero -------------------------------------------------------------------
+
+XERO_CONTACTS_PAGE = {
+    "Contacts": [
+        {
+            "ContactID": "c1",
+            "Name": "Globex Corp",
+            "EmailAddress": "billing@globex.example",
+            "ContactStatus": "ACTIVE",
+            "DefaultCurrency": "USD",
+            "Phones": [
+                {"PhoneType": "DEFAULT", "PhoneAreaCode": "555", "PhoneNumber": "0142"}
+            ],
+            "Balances": {"AccountsReceivable": {"Outstanding": 980.00}},
+        }
+    ]
+}
+
+XERO_ACCOUNTS = {
+    "Accounts": [
+        {
+            "AccountID": "a1",
+            "Name": "Sales",
+            "Code": "200",
+            "Class": "REVENUE",
+            "Type": "SALES",
+            "Status": "ACTIVE",
+            "CurrencyCode": "USD",
+        }
+    ]
+}
+
+XERO_INVOICES_PAGE = {
+    "Invoices": [
+        {
+            "InvoiceID": "i1",
+            "Type": "ACCREC",
+            "InvoiceNumber": "INV-0042",
+            "Status": "AUTHORISED",
+            "CurrencyCode": "USD",
+            "DateString": "2026-05-10T00:00:00",
+            "DueDateString": "2026-06-10T00:00:00",
+            "Total": 1100.00,
+            "AmountDue": 600.00,
+            "Contact": {"ContactID": "c1"},
+            "LineItems": [
+                {
+                    "Description": "Monthly retainer",
+                    "Quantity": 1,
+                    "UnitAmount": 1100.00,
+                    "LineAmount": 1100.00,
+                    "AccountCode": "200",
+                    "TaxAmount": 0,
+                }
+            ],
+        },
+        {
+            "InvoiceID": "b1",
+            "Type": "ACCPAY",
+            "InvoiceNumber": "BILL-7",
+            "Status": "PAID",
+            "CurrencyCode": "USD",
+            "DateString": "2026-05-03T00:00:00",
+            "Total": 250.00,
+            "AmountDue": 0.00,
+            "Contact": {"ContactID": "v9"},
+            "LineItems": [
+                {"Description": "Hosting", "LineAmount": 250.00, "AccountCode": "404"}
+            ],
+        },
+    ]
+}
+
+XERO_JOURNALS_PAGE = {
+    "Journals": [
+        {
+            "JournalID": "j1",
+            "JournalDate": "2026-05-31T00:00:00",
+            "Reference": "Month-end accrual",
+            "JournalLines": [
+                {"AccountCode": "200", "Description": "Revenue", "NetAmount": -1000.00},
+                {"AccountCode": "610", "Description": "Receivable", "NetAmount": 1000.00},
+            ],
+        }
+    ]
+}
+
+# -- Bill.com ---------------------------------------------------------------
+
+BILLDOTCOM_VENDORS_PAGE = {
+    "results": [
+        {
+            "id": "00v01",
+            "name": "Initech Supplies",
+            "email": "ar@initech.example",
+            "phone": "+1-555-0190",
+            "isActive": "1",
+            "balance": "440.00",
+        }
+    ]
+}
+
+BILLDOTCOM_BILLS_PAGE = {
+    "results": [
+        {
+            "id": "00b01",
+            "vendorId": "00v01",
+            "invoiceNumber": "INIT-55",
+            "invoiceDate": "2026-05-04",
+            "dueDate": "2026-06-04",
+            "amount": "440.00",
+            "openAmount": "440.00",
+            "paymentStatus": "OPEN",
+            "billLineItems": [
+                {
+                    "description": "Toner cartridges",
+                    "amount": "440.00",
+                    "chartOfAccountId": "coa-7",
+                }
+            ],
+        }
+    ]
+}
+
+# -- TaxDome ----------------------------------------------------------------
+
+TAXDOME_ACCOUNTS_PAGE = {
+    "data": [
+        {
+            "id": 501,
+            "name": "Wayne Enterprises",
+            "email": "finance@wayne.example",
+            "phone": "+1-555-0170",
+            "active": True,
+            "balance": "0.00",
+        }
+    ],
+    "meta": {"total_pages": 1, "current_page": 1},
+}
+
+TAXDOME_INVOICES_PAGE = {
+    "data": [
+        {
+            "id": 9001,
+            "account_id": 501,
+            "number": "TD-2026-12",
+            "status": "partial",
+            "currency": "USD",
+            "issued_at": "2026-04-15",
+            "due_at": "2026-04-30",
+            "total": "2500.00",
+            "balance_due": "1000.00",
+            "line_items": [
+                {
+                    "description": "Business return preparation",
+                    "quantity": 1,
+                    "rate": "2500.00",
+                    "amount": "2500.00",
+                }
+            ],
+        }
+    ],
+    "meta": {"total_pages": 1, "current_page": 1},
+}
+
+# -- Plaid ------------------------------------------------------------------
+
+PLAID_TRANSACTIONS_PAGE = {
+    "accounts": [{"account_id": "acc-1"}],
+    "transactions": [
+        {
+            "transaction_id": "txn-1",
+            "account_id": "acc-1",
+            "amount": 12.34,
+            "iso_currency_code": "USD",
+            "date": "2026-05-20",
+            "authorized_datetime": "2026-05-20T14:05:00Z",
+            "name": "Coffee Roasters",
+            "merchant_name": "Coffee Roasters",
+            "pending": False,
+            "personal_finance_category": {"primary": "FOOD_AND_DRINK"},
+        },
+        {
+            "transaction_id": "txn-2",
+            "account_id": "acc-1",
+            "amount": -2000.00,
+            "iso_currency_code": "USD",
+            "date": "2026-05-21",
+            "name": "Payroll Deposit",
+            "pending": True,
+            "category": ["Transfer", "Payroll"],
+        },
+    ],
+    "total_transactions": 2,
+}
