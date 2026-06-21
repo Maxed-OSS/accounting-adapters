@@ -269,6 +269,123 @@ TAXDOME_INVOICES_PAGE = {
     "meta": {"total_pages": 1, "current_page": 1},
 }
 
+# -- FreshBooks -------------------------------------------------------------
+
+FRESHBOOKS_CLIENTS_PAGE = {
+    "response": {
+        "result": {
+            "clients": [
+                {
+                    "id": 31123,
+                    "organization": "Stark Industries",
+                    "fname": "Pepper",
+                    "lname": "Potts",
+                    "email": "ap@stark.example",
+                    "home_phone": "+1-555-0123",
+                    "currency_code": "USD",
+                    "vis_state": 0,
+                    "outstanding_balance": {"amount": "1499.50", "code": "USD"},
+                }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 1,
+        }
+    }
+}
+
+FRESHBOOKS_INVOICES_PAGE = {
+    "response": {
+        "result": {
+            "invoices": [
+                {
+                    "id": 778001,
+                    "invoice_number": "0000031",
+                    "customerid": 31123,
+                    "v3_status": "partial",
+                    "status": 2,
+                    "currency_code": "USD",
+                    "create_date": "2026-05-12",
+                    "due_date": "2026-06-11",
+                    "amount": {"amount": "3200.00", "code": "USD"},
+                    "outstanding": {"amount": "1200.00", "code": "USD"},
+                    "lines": [
+                        {
+                            "name": "Fractional CFO services",
+                            "qty": 1,
+                            "unit_cost": {"amount": "3200.00", "code": "USD"},
+                            "amount": {"amount": "3200.00", "code": "USD"},
+                            "tax_amount1": "0",
+                        }
+                    ],
+                }
+            ],
+            "page": 1,
+            "pages": 1,
+            "per_page": 100,
+            "total": 1,
+        }
+    }
+}
+
+# -- Wave -------------------------------------------------------------------
+
+WAVE_CUSTOMERS_PAGE = {
+    "data": {
+        "business": {
+            "customers": {
+                "pageInfo": {"currentPage": 1, "totalPages": 1},
+                "edges": [
+                    {
+                        "node": {
+                            "id": "Q3VzdG9tZXI6MQ==",
+                            "name": "Umbrella Corp",
+                            "email": "billing@umbrella.example",
+                            "phone": "+1-555-0166",
+                            "currency": {"code": "USD"},
+                            "outstanding": {"amount": "725.00"},
+                        }
+                    }
+                ],
+            }
+        }
+    }
+}
+
+WAVE_INVOICES_PAGE = {
+    "data": {
+        "business": {
+            "invoices": {
+                "pageInfo": {"currentPage": 1, "totalPages": 1},
+                "edges": [
+                    {
+                        "node": {
+                            "id": "SW52b2ljZTo5OQ==",
+                            "invoiceNumber": "INV-2026-0099",
+                            "status": "PARTIAL",
+                            "invoiceDate": "2026-05-18",
+                            "dueDate": "2026-06-17",
+                            "customer": {"id": "Q3VzdG9tZXI6MQ=="},
+                            "currency": {"code": "USD"},
+                            "total": {"value": "1800.00"},
+                            "amountDue": {"value": "800.00"},
+                            "items": [
+                                {
+                                    "description": "Bookkeeping retainer",
+                                    "quantity": 1,
+                                    "unitPrice": {"value": "1800.00"},
+                                    "total": {"value": "1800.00"},
+                                }
+                            ],
+                        }
+                    }
+                ],
+            }
+        }
+    }
+}
+
 # -- Plaid ------------------------------------------------------------------
 
 PLAID_TRANSACTIONS_PAGE = {

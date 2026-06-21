@@ -27,6 +27,8 @@ class Provider(str, Enum):
     BILLDOTCOM = "billdotcom"
     TAXDOME = "taxdome"
     PLAID = "plaid"
+    FRESHBOOKS = "freshbooks"
+    WAVE = "wave"
 
 
 class AccountType(str, Enum):

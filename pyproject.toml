@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "accounting-adapters"
 version = "0.1.0"
-description = "One normalized interface over public accounting APIs (QuickBooks Online, Xero, Bill.com, TaxDome, Plaid)."
+description = "One normalized interface over public accounting APIs (QuickBooks Online, Xero, Bill.com, TaxDome, Plaid, FreshBooks, Wave)."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
@@ -17,6 +17,8 @@ keywords = [
     "bill.com",
     "taxdome",
     "plaid",
+    "freshbooks",
+    "wave",
     "integration",
     "normalization",
 ]
@@ -43,8 +45,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/your-org/accounting-adapters"
-Source = "https://github.com/your-org/accounting-adapters"
+Homepage = "https://github.com/maxed-oss/accounting-adapters"
+Source = "https://github.com/maxed-oss/accounting-adapters"
+Issues = "https://github.com/maxed-oss/accounting-adapters/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

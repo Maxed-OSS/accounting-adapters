@@ -5,9 +5,11 @@ from accounting_adapters.webhooks import (
     compute_hmac_sha256_base64,
     compute_hmac_sha256_hex,
     verify_billdotcom,
+    verify_freshbooks,
     verify_plaid,
     verify_quickbooks,
     verify_taxdome,
+    verify_wave,
     verify_xero,
 )
 
@@ -35,14 +37,29 @@ def test_taxdome_roundtrip():
     assert verify_taxdome(PAYLOAD, sig, SECRET) is True
 
 
+def test_wave_roundtrip():
+    sig = compute_hmac_sha256_base64(SECRET, PAYLOAD)
+    assert verify_wave(PAYLOAD, sig, SECRET) is True
+
+
 def test_plaid_hex_roundtrip():
     sig = compute_hmac_sha256_hex(SECRET, PAYLOAD)
     assert verify_plaid(PAYLOAD, sig, SECRET) is True
 
 
+def test_freshbooks_hex_roundtrip():
+    sig = compute_hmac_sha256_hex(SECRET, PAYLOAD)
+    assert verify_freshbooks(PAYLOAD, sig, SECRET) is True
+
+
+def test_freshbooks_rejects_bad_signature():
+    with pytest.raises(WebhookVerificationError):
+        verify_freshbooks(PAYLOAD, "deadbeef", SECRET)
+
+
 @pytest.mark.parametrize(
     "verifier",
-    [verify_xero, verify_quickbooks, verify_billdotcom, verify_taxdome],
+    [verify_xero, verify_quickbooks, verify_billdotcom, verify_taxdome, verify_wave],
 )
 def test_base64_verifiers_reject_bad_signature(verifier):
     with pytest.raises(WebhookVerificationError):

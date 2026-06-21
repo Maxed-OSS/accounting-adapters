@@ -101,6 +101,26 @@ def verify_taxdome(
     return True
 
 
+def verify_freshbooks(
+    payload: BytesOrStr, signature_hex: str, verifier: BytesOrStr
+) -> bool:
+    """Verify a FreshBooks webhook (``X-FreshBooks-Hmac-SHA256``, hex HMAC-SHA256)."""
+    expected = compute_hmac_sha256_hex(verifier, payload)
+    if not hmac.compare_digest(expected, signature_hex or ""):
+        raise WebhookVerificationError("FreshBooks webhook signature mismatch")
+    return True
+
+
+def verify_wave(
+    payload: BytesOrStr, signature: str, signing_secret: BytesOrStr
+) -> bool:
+    """Verify a Wave webhook (base64 HMAC-SHA256 of the raw body)."""
+    expected = compute_hmac_sha256_base64(signing_secret, payload)
+    if not hmac.compare_digest(expected, signature or ""):
+        raise WebhookVerificationError("Wave webhook signature mismatch")
+    return True
+
+
 __all__ = [
     "compute_hmac_sha256_base64",
     "compute_hmac_sha256_hex",
@@ -109,4 +129,6 @@ __all__ = [
     "verify_billdotcom",
     "verify_plaid",
     "verify_taxdome",
+    "verify_freshbooks",
+    "verify_wave",
 ]

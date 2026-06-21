@@ -1,13 +1,23 @@
 """accounting-adapters.
 
 One normalized interface over public accounting APIs (QuickBooks Online,
-Xero, Bill.com, TaxDome, Plaid).
+Xero, Bill.com, TaxDome, Plaid, FreshBooks, Wave).
 
 The library reads from the named public systems and maps their responses onto
 a single normalized data model. It intentionally exposes no destination-ledger
 write path beyond those public systems.
 """
 
+from .diff import (
+    DiffReport,
+    FieldDelta,
+    Mismatch,
+    diff_bills,
+    diff_customers,
+    diff_invoices,
+    diff_records,
+    render_report,
+)
 from .exceptions import (
     AdapterError,
     ApiError,
@@ -33,9 +43,11 @@ from .models import (
 from .providers import (
     BaseAdapter,
     BillDotComAdapter,
+    FreshBooksAdapter,
     PlaidAdapter,
     QuickBooksAdapter,
     TaxDomeAdapter,
+    WaveAdapter,
     XeroAdapter,
 )
 from .transport import HttpTransport
@@ -58,6 +70,15 @@ __all__ = [
     "Transaction",
     # transport
     "HttpTransport",
+    # cross-provider diffing
+    "DiffReport",
+    "FieldDelta",
+    "Mismatch",
+    "diff_records",
+    "diff_invoices",
+    "diff_bills",
+    "diff_customers",
+    "render_report",
     # adapters
     "BaseAdapter",
     "QuickBooksAdapter",
@@ -65,6 +86,8 @@ __all__ = [
     "BillDotComAdapter",
     "TaxDomeAdapter",
     "PlaidAdapter",
+    "FreshBooksAdapter",
+    "WaveAdapter",
     # exceptions
     "AdapterError",
     "AuthError",
