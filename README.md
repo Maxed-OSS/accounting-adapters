@@ -1,6 +1,6 @@
 # accounting-adapters
 
-One normalized interface over public accounting APIs.
+Normalized Python interface for public accounting APIs.
 
 [![CI](https://github.com/maxed-oss/accounting-adapters/actions/workflows/ci.yml/badge.svg)](https://github.com/maxed-oss/accounting-adapters/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
@@ -47,7 +47,7 @@ pagination scheme, auth model, and rate-limit behavior. If you integrate more
 than one, you end up writing the same plumbing repeatedly and mapping seven
 different "invoice" shapes by hand.
 
-This library factors out the commodity glue:
+This library handles that integration layer for you:
 
 - **One normalized model** (Pydantic v2) so downstream code reads one schema.
 - **Per-provider adapters** with bearer-token auth plumbing, pagination, and
@@ -59,12 +59,10 @@ This library factors out the commodity glue:
   with no live credentials and no network. See
   [The offline FakeTransport harness](#the-offline-faketransport-harness).
 
-### Scope (and non-scope)
+### Scope
 
 This library **reads from** the named public systems and normalizes the
-results. It deliberately exposes **no destination-ledger write path** beyond
-those public systems -- there is no "mirror" or "shadow" ledger here, and no
-write-back interface. It is a read/normalize/compare layer, not a sync engine.
+results. It provides a read, normalize, and compare layer for provider data.
 
 ## Install
 
@@ -118,8 +116,8 @@ for txn in plaid.list_transactions(start_date="2026-01-01"):
 ### One call to diff two systems
 
 The headline use case. Read invoices from two different accounting systems and
-ask where they disagree -- the join, the field comparison, and the
-Decimal/float coercion are handled for you:
+ask where they disagree. The join, the field comparison, and the Decimal/float
+coercion are handled for you:
 
 ```python
 from accounting_adapters import diff_invoices, render_report
@@ -140,10 +138,37 @@ if not report.in_sync:
 ```
 
 `diff_invoices` and `diff_bills` join on the document `number`; `diff_customers`
-joins on a case-folded `name` by default. The generic `diff_records` lets you
-pick any key function and field set. The result (`DiffReport`) reports
+joins on a case-folded `name`; `diff_accounts` joins on the GL `code` (falling
+back to `name`) for reconciling two charts of accounts; `diff_transactions`
+joins on the upstream `source_id` for comparing two bank feeds; and
+`diff_journal_entries` joins on the upstream `source_id` and compares the entry
+date, memo, currency, and the derived total debits and total credits, so a
+re-ordered or re-split set of lines that nets to the same totals is correctly
+reported as matched. The generic `diff_records` lets you pick any key function
+and field set. The result (`DiffReport`) reports
 `left_only`, `right_only`, `mismatched` (with per-field `FieldDelta`s), and the
-`matched` count, plus an `in_sync` convenience property.
+`matched` count, plus an `in_sync` convenience property and a
+`mismatched_count`. If a join key appears more than once on a side, the
+collision is recorded in `duplicate_keys` rather than silently distorting the
+diff (the last record still wins the comparison, as before).
+
+For machine-readable output, `DiffReport.to_dict()` returns a plain JSON-ready
+structure (Decimals become strings, enums become their values) so you can emit
+a diff straight from a CLI or return it over an API with no custom encoder:
+
+```python
+import json
+print(json.dumps(report.to_dict(), indent=2))
+# {
+#   "left_label": "quickbooks", "right_label": "xero",
+#   "in_sync": false, "matched": 12, "mismatched_count": 1,
+#   "left_only": ["1038"], "right_only": [],
+#   "mismatched": [{"key": "1037", "deltas": [
+#     {"field": "status", "left": "paid", "right": "open"},
+#     {"field": "balance", "left": "0.00", "right": "500.0"}]}],
+#   "duplicate_keys": {"left": [], "right": []}
+# }
+```
 
 A complete, runnable version of this is in
 [`examples/diff_two_providers.py`](examples/diff_two_providers.py) -- it runs

@@ -12,10 +12,13 @@ from .diff import (
     DiffReport,
     FieldDelta,
     Mismatch,
+    diff_accounts,
     diff_bills,
     diff_customers,
     diff_invoices,
+    diff_journal_entries,
     diff_records,
+    diff_transactions,
     render_report,
 )
 from .exceptions import (
@@ -78,6 +81,9 @@ __all__ = [
     "diff_invoices",
     "diff_bills",
     "diff_customers",
+    "diff_accounts",
+    "diff_transactions",
+    "diff_journal_entries",
     "render_report",
     # adapters
     "BaseAdapter",

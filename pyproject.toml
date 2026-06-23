@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "accounting-adapters"
 version = "0.1.0"
-description = "One normalized interface over public accounting APIs (QuickBooks Online, Xero, Bill.com, TaxDome, Plaid, FreshBooks, Wave)."
+description = "Normalized Python interface for QuickBooks, Xero, Bill.com, TaxDome, Plaid, FreshBooks, and Wave accounting data."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }

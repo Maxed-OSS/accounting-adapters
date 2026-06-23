@@ -1,3 +1,4 @@
+import json
 from decimal import Decimal
 
 from accounting_adapters import (
@@ -68,3 +69,64 @@ def test_render_report_is_readable():
     assert "qbo vs xero" in text
     assert "1001" in text
     assert "status" in text
+
+
+def test_diff_to_dict_is_json_serializable():
+    left = [
+        _inv(Provider.QUICKBOOKS, "1001", DocumentStatus.PAID, "500"),
+        _inv(Provider.QUICKBOOKS, "1002", DocumentStatus.OPEN, "250"),
+    ]
+    right = [_inv(Provider.XERO, "1001", DocumentStatus.OPEN, "480")]
+    report = diff_invoices(left, right, left_label="qbo", right_label="xero")
+
+    payload = report.to_dict()
+    # The whole thing must round-trip through json without a custom encoder
+    # (no Decimal / enum leaks).
+    text = json.dumps(payload)
+    again = json.loads(text)
+
+    assert again["left_label"] == "qbo"
+    assert again["right_label"] == "xero"
+    assert again["in_sync"] is False
+    assert again["matched"] == 0
+    assert again["mismatched_count"] == 1
+    assert again["left_only"] == ["1002"]
+    assert again["right_only"] == []
+
+    delta = again["mismatched"][0]["deltas"]
+    by_field = {d["field"]: d for d in delta}
+    # Enum serialized to its value, Decimal serialized to a string.
+    assert by_field["status"]["left"] == "paid"
+    assert by_field["status"]["right"] == "open"
+    assert by_field["total"]["left"] == "500"
+    assert by_field["total"]["right"] == "480"
+
+
+def test_diff_mismatched_count_matches_list():
+    left = [
+        _inv(Provider.QUICKBOOKS, "1001", DocumentStatus.PAID, "500"),
+        _inv(Provider.QUICKBOOKS, "1002", DocumentStatus.PAID, "100"),
+    ]
+    right = [
+        _inv(Provider.XERO, "1001", DocumentStatus.OPEN, "500"),
+        _inv(Provider.XERO, "1002", DocumentStatus.PAID, "999"),
+    ]
+    report = diff_invoices(left, right)
+    assert report.mismatched_count == len(report.mismatched) == 2
+
+
+def test_diff_surfaces_duplicate_join_keys():
+    # Two invoices share number 1001 on the left; the collision must be reported
+    # rather than silently swallowed (last record still wins for the compare).
+    left = [
+        _inv(Provider.QUICKBOOKS, "1001", DocumentStatus.OPEN, "500"),
+        _inv(Provider.QUICKBOOKS, "1001", DocumentStatus.PAID, "500"),
+    ]
+    right = [_inv(Provider.XERO, "1001", DocumentStatus.PAID, "500")]
+    report = diff_invoices(left, right, left_label="qbo", right_label="xero")
+
+    assert report.duplicate_keys["left"] == ["1001"]
+    assert report.duplicate_keys["right"] == []
+    # Last-wins: the PAID record is the one compared, so it matches.
+    assert report.matched == 1
+    assert report.to_dict()["duplicate_keys"]["left"] == ["1001"]

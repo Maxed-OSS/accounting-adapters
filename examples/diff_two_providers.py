@@ -18,6 +18,7 @@ Run:  python examples/diff_two_providers.py
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -123,6 +124,10 @@ def main() -> None:
         qbo_invoices, xero_invoices, left_label="quickbooks", right_label="xero"
     )
     print(render_report(report))
+
+    # Machine-readable form: emit the same diff as JSON for a CLI / API caller.
+    print("\nMachine-readable diff (report.to_dict() -> JSON):")
+    print(json.dumps(report.to_dict(), indent=2))
 
 
 if __name__ == "__main__":
