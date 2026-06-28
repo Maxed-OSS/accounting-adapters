@@ -21,6 +21,7 @@ from ..models import (
     JournalLine,
     LineItem,
     Provider,
+    Transaction,
 )
 from ..transport import HttpTransport
 from .base import BaseAdapter
@@ -204,6 +205,30 @@ class XeroAdapter(BaseAdapter):
             raw=row,
         )
 
+    def _map_bank_transaction(self, row: Dict[str, Any]) -> Transaction:
+        contact = row.get("Contact") or {}
+        bank_account = row.get("BankAccount") or {}
+        # Xero reports ``Total`` as a positive magnitude and carries the
+        # direction in ``Type`` (SPEND* = money out, RECEIVE* = money in). We
+        # normalize to the library's existing sign convention (positive ==
+        # outflow, as preserved by the Plaid adapter): SPEND is positive,
+        # RECEIVE is negative.
+        total = _dec(row.get("Total"))
+        is_outflow = (row.get("Type") or "").upper().startswith("SPEND")
+        amount = total if is_outflow else -total
+        name = contact.get("Name")
+        return Transaction(
+            provider=self.provider,
+            source_id=row["BankTransactionID"],
+            account_source_id=bank_account.get("AccountID"),
+            posted_at=_xero_date(row.get("DateString") or row.get("Date")),
+            amount=amount,
+            currency=row.get("CurrencyCode"),
+            description=row.get("Reference") or name,
+            merchant_name=name,
+            raw=row,
+        )
+
     # -- public read API ------------------------------------------------------
 
     def list_customers(self) -> Iterator[Customer]:
@@ -229,6 +254,10 @@ class XeroAdapter(BaseAdapter):
     def list_journal_entries(self) -> Iterator[JournalEntry]:
         for row in self._paged("/Journals", "Journals"):
             yield self._map_journal(row)
+
+    def list_transactions(self) -> Iterator[Transaction]:
+        for row in self._paged("/BankTransactions", "BankTransactions"):
+            yield self._map_bank_transaction(row)
 
 
 def _first_phone(row: Dict[str, Any]) -> Optional[str]:
