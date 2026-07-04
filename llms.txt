@@ -1,0 +1,34 @@
+# accounting-adapters
+
+> One normalized Python read interface over public accounting APIs (QuickBooks
+> Online, Xero, FreshBooks, Wave, Bill.com, TaxDome, Plaid): shared Pydantic
+> models, retry/backoff transport, constant-time webhook verification, and a
+> cross-provider diff. Read/normalize/compare only; no write path.
+
+Install: `pip install accounting-adapters`. CLI: `accounting-adapters`.
+
+## CLI
+
+- `accounting-adapters providers --json` : providers, sandbox providers, resources.
+- `accounting-adapters list --resource invoices --sandbox --provider quickbooks --json`
+- `accounting-adapters diff --resource invoices --sandbox --json` : cross-provider drift.
+- `--sandbox` is zero-credential synthetic data (no network); `--from-json` / `--left-json` / `--right-json` read normalized-record files.
+- Resources: invoices, bills, customers, accounts, transactions, journal_entries.
+
+## Errors and exit codes
+
+- `--json` failures print `{"ok":false,"error":{"type":"input_error","message":...}}`.
+- Exit codes: 0 success, 2 usage or input error.
+
+## Library
+
+- `from accounting_adapters import QuickBooksAdapter, XeroAdapter, diff_invoices, render_report`
+- Adapters expose streaming `list_*` and eager `all_*`; unsupported reads raise NotImplementedError.
+- `DiffReport.to_dict()` is JSON-ready. Webhook helpers in `accounting_adapters.webhooks` are constant-time.
+- Typed errors: AuthError, RateLimitError, NotFoundError, ApiError, WebhookVerificationError, MappingError.
+
+## Agent notes
+
+- Deterministic offline via the sandbox and the FakeTransport test harness.
+- Backs no maxed-mcp tool yet; call this CLI directly.
+- See AGENT.md for the full machine interface.

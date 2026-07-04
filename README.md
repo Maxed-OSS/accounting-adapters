@@ -259,6 +259,23 @@ error surface) without a fake, the suite uses the
 [`responses`](https://github.com/getsentry/responses) library to stub HTTP at
 the `requests` layer -- see [`tests/test_transport.py`](tests/test_transport.py).
 
+## Command-line interface
+
+An `accounting-adapters` CLI lists and diffs normalized records, with a
+zero-credential `--sandbox` mode (built-in synthetic data, no network) and
+`--json` output for agents:
+
+```bash
+accounting-adapters providers --json
+accounting-adapters list --sandbox --provider quickbooks --resource invoices --json
+accounting-adapters diff --sandbox --resource invoices --json   # shows cross-provider drift
+```
+
+Beyond the sandbox, `--from-json FILE` (for `list`) and `--left-json` /
+`--right-json` (for `diff`) operate on files of already-normalized records. The
+library adds no write path; the CLI only ever reads and compares. `--json`
+emits `{ok, ...}` on success and `{ok: false, error: {...}}` on a usage error.
+
 ## Examples
 
 Both run offline against synthetic fixtures (no network, no credentials):

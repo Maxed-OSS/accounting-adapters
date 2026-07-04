@@ -44,6 +44,9 @@ dev = [
     "responses>=0.23",
 ]
 
+[project.scripts]
+accounting-adapters = "accounting_adapters.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/maxed-oss/accounting-adapters"
 Source = "https://github.com/maxed-oss/accounting-adapters"
