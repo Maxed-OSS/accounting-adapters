@@ -191,6 +191,43 @@ XERO_JOURNALS_PAGE = {
     ]
 }
 
+XERO_BANK_TRANSACTIONS_PAGE = {
+    "BankTransactions": [
+        {
+            # SPEND = money leaving the account (outflow).
+            "BankTransactionID": "bt1",
+            "Type": "SPEND",
+            "Status": "AUTHORISED",
+            "Contact": {"ContactID": "v9", "Name": "ACME Office Supply"},
+            "DateString": "2026-05-12T00:00:00",
+            "Reference": "Stationery",
+            "CurrencyCode": "USD",
+            "Total": 120.55,
+            "IsReconciled": True,
+            "BankAccount": {"AccountID": "ba1", "Code": "090", "Name": "Checking"},
+            "LineItems": [
+                {"Description": "Paper & toner", "LineAmount": 120.55, "AccountCode": "453"}
+            ],
+        },
+        {
+            # RECEIVE = money entering the account (inflow).
+            "BankTransactionID": "bt2",
+            "Type": "RECEIVE",
+            "Status": "AUTHORISED",
+            "Contact": {"ContactID": "c1", "Name": "Globex Corp"},
+            "DateString": "2026-05-14T00:00:00",
+            "Reference": "Invoice INV-0042 payment",
+            "CurrencyCode": "USD",
+            "Total": 2500.00,
+            "IsReconciled": False,
+            "BankAccount": {"AccountID": "ba1", "Code": "090", "Name": "Checking"},
+            "LineItems": [
+                {"Description": "Payment received", "LineAmount": 2500.00, "AccountCode": "200"}
+            ],
+        },
+    ]
+}
+
 # -- Bill.com ---------------------------------------------------------------
 
 BILLDOTCOM_VENDORS_PAGE = {

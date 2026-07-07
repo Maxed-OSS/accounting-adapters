@@ -26,7 +26,7 @@ normalized object can I read from which provider."
 | Provider          | Customers | Chart of Accounts | Invoices (AR) | Bills (AP) | Journal Entries | Transactions | Auth model                         |
 | ----------------- | :-------: | :---------------: | :-----------: | :--------: | :-------------: | :----------: | ---------------------------------- |
 | QuickBooks Online |    yes    |        yes        |      yes      |    yes     |       no        |      no      | OAuth2 bearer + `realm_id`         |
-| Xero              |    yes    |        yes        |      yes      |    yes     |       yes       |      no      | OAuth2 bearer + `Xero-tenant-id`   |
+| Xero              |    yes    |        yes        |      yes      |    yes     |       yes       |     yes      | OAuth2 bearer + `Xero-tenant-id`   |
 | FreshBooks        |    yes    |        no         |      yes      |    yes     |       no        |      no      | OAuth2 bearer + `account_id`       |
 | Wave              |    yes    |        no         |      yes      |     no     |       no        |      no      | OAuth2 bearer + `business_id` (GraphQL) |
 | Bill.com          | yes¹      |        no         |      no       |    yes     |       no        |      no      | `devKey` + session id              |
